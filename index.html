@@ -169,6 +169,8 @@ h2{font:800 28px/1.05 'Baloo 2',sans-serif;margin:6px 0}
 .tile.X.need .in{box-shadow:0 0 10px 3px rgba(90,166,200,.75)}
 .tile.X.hit .in{animation:iceHit .25s}
 @keyframes iceHit{30%{transform:scale(.9) rotate(4deg)}70%{transform:scale(1.05) rotate(-3deg)}}
+.hole{position:absolute;margin:8px 0 0 8px;padding:2px;pointer-events:none}
+.hole::after{content:"";position:absolute;inset:2px;border-radius:22%;background:repeating-linear-gradient(135deg,#5a3a22 0 8px,#4d3019 8px 16px);box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
 .net{position:absolute;inset:0;pointer-events:none;padding:1px;z-index:1}
 .net svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .net.rip{animation:ripA .36s forwards}
@@ -514,6 +516,14 @@ const LTITLE=['Sabah serinliği','Öğle sıcağı','İskele başı','Fener alt�
 const HTITLE=['Fırtına','Dalga baskını','Kalabalık saat','Büyük sipariş','Yaz telaşı','Festival akşamı','Fırtınalı gece','Dev kuyruk','Gelgit','Hortum'];
 const CNAMES=['Liman sabahı','Zeytin bahçesi','Martı koyu','Fener yolu','Rüzgârlı iskele','Sünger adası','Yelken şenliği','Kayalık koy','Mavi yolculuk','Ada vapuru','Çarşı içi','Gün batımı','Yıldızlı gece','Hasat zamanı','Bayram pazarı','Mercan kıyısı','Çam ormanı','Eski çarşı','Balıkçı köyü','Yazlık evler'];
 const CCOL=['#1F6FB2','#C8643B','#1f8a80','#D94A8C','#7a5cc8','#3d8c37','#b8860b','#2a6f9a','#b8574a','#5a8a2a'];
+const SHAPES=[['x.....x','.......','.......','.......','.......','.......','x.....x'],
+ ['xx...xx','x.....x','.......','.......','.......','x.....x','xx...xx'],
+ ['.......','.......','...x...','..x.x..','...x...','.......','.......'],
+ ['.......','.......','.......','xx...xx','.......','.......','.......'],
+ ['...x...','...x...','.......','.......','.......','...x...','...x...'],
+ ['x.....x','.......','..x.x..','.......','..x.x..','.......','x.....x'],
+ ['xx...xx','x.....x','.......','...x...','.......','.......','.......'],
+ ['.......','.x...x.','.......','.......','.......','.x...x.','.......']];
 const hardOf=n=>n<=LV.length?(LV[n-1].hard||0):n%10==0?2:n%5==0?1:0;
 const LC=new Map();
 function LVL(n){if(n<1||n>TOTAL)return null;if(n<=LV.length)return LV[n-1];if(!LC.has(n))LC.set(n,genLevel(n));return LC.get(n)}
@@ -535,9 +545,10 @@ function genLevel(n){
   orders.push({c:cust(b),title:b?pk(BLK[b].t):`${ADJ[f]} ${pk(DISH)}`,need,rw:0});
  }
  // maskeler
- const taken=new Set(),cells=(rows,k)=>{const pool=shuf(rows.flatMap(r=>[...Array(N)].map((_,c)=>r*N+c)).filter(x=>!taken.has(x)));const out=pool.slice(0,k);for(const x of out)taken.add(x);return out};
+ const taken=new Set(),shp=n>=28&&R()<.45?pk(SHAPES):null;if(shp){shp.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x')taken.add(r*N+c)}))}
+ const cells=(rows,k)=>{const pool=shuf(rows.flatMap(r=>[...Array(N)].map((_,c)=>r*N+c)).filter(x=>!taken.has(x)));const out=pool.slice(0,k);for(const x of out)taken.add(x);return out};
  const mask=ks=>[...Array(N)].map((_,r)=>[...Array(N)].map((_,c)=>ks.includes(r*N+c)?'x':'.').join(''));
- const tot=t=>orders.reduce((a,o)=>a+(o.need[t]||0),0),lv={n,ch:chapOf(n)+1,title:hard==2?pk(HTITLE):pk(LTITLE),hard,orders};
+ const tot=t=>orders.reduce((a,o)=>a+(o.need[t]||0),0),lv={n,ch:chapOf(n)+1,title:hard==2?pk(HTITLE):pk(LTITLE),hard,orders};if(shp)lv.shape=shp;
  if(tot('F'))for(const c of[2,3,4])taken.add(2*N+c);
  if(tot('X'))lv.ice=mask(cells([1,2,3,4,5],tot('X')+ri(2,3)));
  if(tot('Y'))lv.algae=mask(cells([2,3,4,5,6],tot('Y')+ri(0,1)));
@@ -548,12 +559,12 @@ function genLevel(n){
  const fc=nc==5?.75:.55,bm=nc==5?1.25:1;let work=0;
  for(const o of orders){let w=0;for(const t in o.need)w+=o.need[t]*(COST[t]?COST[t]*bm:fc);o.rw=Math.round(w*12*(hard==2?2:hard?1.5:1));work+=w}
  const ratio=hard==2?.53:hard?.61:.72-tier*.05;
- lv.moves=Math.max(10,Math.round(work*ratio*(two?1.06:1)+3));
+ lv.moves=Math.max(10,Math.round(work*ratio*(two?1.06:1)*(shp?1.1:1)+3));
  return lv;
 }
 const chapOf=n=>n<=12?Math.floor((n-1)/3):4+Math.floor((n-13)/10),NCH=chapOf(TOTAL)+1;
 
-let sand=new Set();
+let sand=new Set(),holes=new Set();
 let L,g,orders,ao,moves,kasaN,busy,ended,tut,decisionPending,queue,sel=null,lastAct=Date.now(),hintOn=false,tipT,marketAt=0,chain=0;
 const board=$('#board');
 const sz=()=>board.clientWidth/N;
@@ -608,14 +619,14 @@ function spreadAlgae(){
  setTimeout(()=>tl.el.classList.remove('grow'),520);return true;
 }
 function collectFish(){
- let n=0;for(let c=0;c<N;c++){const tl=g[N-1][c];if(!tl||tl.t!='F')continue;g[N-1][c]=null;const rect=tl.el.getBoundingClientRect(),[x,y]=appXY(rect);
+ let n=0;for(let c=0;c<N;c++){const br=colCells(c)[0];if(br==null)continue;const tl=g[br][c];if(!tl||tl.t!='F')continue;g[br][c]=null;const rect=tl.el.getBoundingClientRect(),[x,y]=appXY(rect);
   burst(x,y,JUICE.F,18,{sp:220,sh:'drop',r:4.5,g:500});collectTo('F',rect,4);tl.el.classList.add('pop');setTimeout(()=>tl.el.remove(),240);n++}
  if(n){sfx('splash');haptic(25);setTimeout(()=>{updateCards();$('#kasaN').textContent=kasaN},470);checkSwitch()}
  return n;
 }
 function renderSand(){
- for(const el of board.querySelectorAll('.sand'))el.remove();
- const s=sz();for(const k of sand){const el=document.createElement('div');el.className='sand';el.dataset.k=k;el.style.width=el.style.height=s+'px';el.style.left=(k%N)*s+'px';el.style.top=Math.floor(k/N)*s+'px';el.innerHTML=SANDART;board.appendChild(el)}
+ for(const el of board.querySelectorAll('.sand,.hole'))el.remove();
+ const s=sz();for(const k of holes){const el=document.createElement('div');el.className='hole';el.style.width=el.style.height=s+'px';el.style.left=(k%N)*s+'px';el.style.top=Math.floor(k/N)*s+'px';board.appendChild(el)}for(const k of sand){const el=document.createElement('div');el.className='sand';el.dataset.k=k;el.style.width=el.style.height=s+'px';el.style.left=(k%N)*s+'px';el.style.top=Math.floor(k/N)*s+'px';el.innerHTML=SANDART;board.appendChild(el)}
 }
 function dig(cells){
  if(!sand.size)return 0;let n=0,any=false;
@@ -656,36 +667,39 @@ function genBoard(){
  if(L.board){L.board.forEach((row,r)=>[...row].forEach((t,c)=>g[r][c]={t}))}
  else for(let k=0;k<60;k++){
   g=Array.from({length:N},()=>Array(N).fill(null));
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++)g[r][c]={t:pickSafe(r,c,L.w(r,false))};
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)g[r][c]=HO(r,c)?null:{t:pickSafe(r,c,L.w(r,false))};
   if(L.testi)g[L.testi[0]][L.testi[1]]={t:'T'};
-  if(L.ice)L.ice.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x')g[r][c]={t:'X',hp:2}}));
-  if(L.algae)L.algae.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x')g[r][c]={t:'Y',hp:1}}));
+  if(L.ice)L.ice.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x'&&!HO(r,c))g[r][c]={t:'X',hp:2}}));
+  if(L.algae)L.algae.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x'&&!HO(r,c))g[r][c]={t:'Y',hp:1}}));
   const fm=findMoves().filter(m=>!m.testi);
   if(fm.length>=4&&(!L.need4||fm.some(m=>m.run>=4)))break;
  }
- if(L.net)L.net.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x'&&!NM(g[r][c].t))g[r][c].net=true}));
- if(L.fish){fishLeft=L.fish.total-L.fish.start;const cols=[2,3,4].filter(c=>!NM(g[2][c].t)).sort(()=>Math.random()-.5).slice(0,L.fish.start);for(const c of cols)g[2][c]={t:'F'}}else fishLeft=0;
+ if(L.net)L.net.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x'&&g[r][c]&&!NM(g[r][c].t))g[r][c].net=true}));
+ if(L.fish){fishLeft=L.fish.total-L.fish.start;const cols=[2,3,4].filter(c=>g[2][c]&&!NM(g[2][c].t)).sort(()=>Math.random()-.5).slice(0,L.fish.start);for(const c of cols)g[2][c]={t:'F'}}else fishLeft=0;
  renderSand();
- for(let r=0;r<N;r++)for(let c=0;c<N;c++)mkEl(g[r][c]);
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c])mkEl(g[r][c]);
  // drop-in intro
  const s=sz();
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){const tl=g[r][c];tl.el.style.transition='none';tl.el.style.width=tl.el.style.height=s+'px';tl.el.style.transform=`translate(${c*s}px,${(r-N-1)*s}px)`}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const tl=g[r][c];if(!tl)continue;tl.el.style.transition='none';tl.el.style.width=tl.el.style.height=s+'px';tl.el.style.transform=`translate(${c*s}px,${(r-N-1)*s}px)`}
  board.offsetWidth;
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){const tl=g[r][c];tl.el.style.transition='';tl.el.classList.add('fall');tl.el.style.transitionDelay=((N-1-r)*45+c*15)+'ms'}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const tl=g[r][c];if(!tl)continue;tl.el.style.transition='';tl.el.classList.add('fall');tl.el.style.transitionDelay=((N-1-r)*45+c*15)+'ms'}
  layoutAll();
  setTimeout(()=>{for(const tl of g.flat())if(tl&&tl.el){tl.el.style.transitionDelay='';tl.el.classList.remove('fall')}},700);
 }
+const HO=(r,c)=>holes.has(r*N+c);
+const colCells=c=>{const a=[];for(let r=N-1;r>=0;r--)if(!HO(r,c))a.push(r);return a};
 function gravity(){
  const fresh=[],moved=[];
  let fishCol=-1;
- for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--)if(g[r][c]){if(w!=r){g[w][c]=g[r][c];g[r][c]=null;moved.push(g[w][c])}w--}}
- if(fishLeft>0&&g.flat().filter(t=>t&&t.t=='F').length<2&&Math.random()<.5){const cs=[];for(let c=0;c<N;c++)if(!g[0][c])cs.push(c);if(cs.length)fishCol=cs[Math.floor(Math.random()*cs.length)]}
+ for(let c=0;c<N;c++){const cells=colCells(c),tiles=cells.map(r=>g[r][c]).filter(Boolean);
+  cells.forEach((r,i)=>{const t=tiles[i]||null;if(t&&g[r][c]!==t)moved.push(t)});cells.forEach((r,i)=>g[r][c]=tiles[i]||null)}
+ if(fishLeft>0&&g.flat().filter(t=>t&&t.t=='F').length<2&&Math.random()<.5){const cs=[];for(let c=0;c<N;c++){const cc=colCells(c);if(cc.length&&!g[cc[cc.length-1]][c])cs.push(c)}if(cs.length)fishCol=cs[Math.floor(Math.random()*cs.length)]}
  for(let c=0;c<N;c++){
-  let k=0;while(k<N&&!g[k][c])k++;
-  for(let r=k-1;r>=0;r--){
+  const cells=colCells(c),em=cells.filter(r=>!g[r][c]);if(!em.length)continue;const off=em[0]+1,top=em[em.length-1];
+  for(const r of em){
    const q=queue&&queue[c]&&queue[c].length?queue[c].shift():null;
-   const fsh=c==fishCol&&r==0;if(fsh)fishLeft--;
-   const tl=mkEl({t:fsh?'F':q||pickSafe(r,c,L.w(r,true))});g[r][c]=tl;tl.el.style.transition='none';place(tl,r-k,c);fresh.push(tl);
+   const fsh=c==fishCol&&r==top;if(fsh)fishLeft--;
+   const tl=mkEl({t:fsh?'F':q||pickSafe(r,c,L.w(r,true))});g[r][c]=tl;tl.el.style.transition='none';place(tl,r-off,c);fresh.push(tl);
   }
  }
  board.offsetWidth;for(const tl of fresh)tl.el.style.transition='';
@@ -762,7 +776,7 @@ async function fire(start,extra){
 }
 const COMBO=['','Güzel!','Harika!','Muhteşem!','Efsane!'];
 function sinkFish(){
- let m=0;for(let r=N-2;r>=0;r--)for(let c=0;c<N;c++){const f=g[r][c],b=g[r+1][c];if(f&&f.t=='F'&&!f.sunk&&b&&b.t!='F'){g[r][c]=b;g[r+1][c]=f;f.sunk=1;m++}}
+ let m=0;for(let r=N-2;r>=0;r--)for(let c=0;c<N;c++){let rb=r+1;while(rb<N&&HO(rb,c))rb++;if(rb>=N)continue;const f=g[r][c],b=g[rb][c];if(f&&f.t=='F'&&!f.sunk&&b&&b.t!='F'){g[r][c]=b;g[rb][c]=f;f.sunk=1;m++}}
  for(const t of g.flat())if(t)delete t.sunk;if(m){layoutAll();sfx('plip')}return m;
 }
 async function settle(){
@@ -782,7 +796,7 @@ async function shuffle(){
  const tiles=g.flat().filter(Boolean);
  for(let k=0;k<80;k++){
   for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
-  let i=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)g[r][c]=tiles[i++];
+  let i=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!HO(r,c))g[r][c]=tiles[i++];
   if(!findMatches().length&&findMoves().length)break;
  }
  layoutAll();await wait(300);paint();
@@ -920,6 +934,7 @@ function startLevel(n,bo={}){
  orders=L.orders.map(o=>({...o,got:Object.fromEntries(Object.keys(o.need).map(t=>[t,0]))}));
  ao=0;kasaN=0;busy=false;ended=false;tut=n==1&&S.done<1?1:0;decisionPending=false;sel=null;hintOn=false;chain=0;
  moves=L.moves+(n>=3&&S.up=='tente'?2:0)+(bo.hamle?3:0);
+ holes=new Set();if(L.shape)L.shape.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x')holes.add(r*N+c)}));
  sand=new Set();if(L.sand)L.sand.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch=='x')sand.add(r*N+c)}));
  rand=n==1?mulberry(7):Math.random;queue=L.queue?JSON.parse(JSON.stringify(L.queue)):null;
  show('#pz');
@@ -1380,6 +1395,7 @@ const FISHCART=`<rect x="-6" y="-34" width="4" height="40" fill="#8a5f33"/><rect
  ${[18,76].map(x=>`<circle cx="${x}" cy="52" r="10" fill="#5a3a22"/><circle cx="${x}" cy="52" r="4" fill="#d9b07c"/><path d="M${x-9} 52 H${x+9} M${x} 43 V61" stroke="#d9b07c" stroke-width="1.5"/>`).join('')}
  <ellipse cx="46" cy="63" rx="46" ry="4" fill="rgba(60,40,10,.15)"/>`;
 const needIcons=nd=>Object.keys(nd).map(t=>`<span class="need">${art(t)}${nd[t]}</span>`).join('');
+let dailyAuto=0;
 function goMarket(anim){
  show('#mk');$('#mk').classList.remove('zoom');
  $('#coins').textContent=S.coins;$('#rep').textContent=S.rep;
@@ -1399,7 +1415,7 @@ function goMarket(anim){
  $('#mcards').innerHTML=mc;$('#cta').innerHTML=cta;
  marketAt=Date.now();log('pazar',{done:d});
  $('#dayBtn').innerHTML=ICON_DAY+(dailyReady()?'<span class="dot">!</span>':'');$('#dayBtn').classList.toggle('hide',d<1);
- if(d>=1&&!anim&&loginReady()&&!$('#ov').classList.contains('on'))setTimeout(()=>{if(!$('#mk').classList.contains('hide')&&!$('#ov').classList.contains('on'))openDaily()},400);
+ if(d>=1&&!anim&&!dailyAuto&&loginReady()&&!$('#ov').classList.contains('on')){dailyAuto=1;setTimeout(()=>{if(!$('#mk').classList.contains('hide')&&!$('#ov').classList.contains('on'))openDaily()},400)}
  if(anim){$('#coinPill').classList.remove('bounce');void $('#coinPill').offsetWidth;$('#coinPill').classList.add('bounce')}
  if(anim>1&&chapOf(anim)!=chapOf(anim+1)){sfx('open');haptic(30);confetti(60);setTimeout(()=>{const r=$('#scene').getBoundingClientRect(),a=app.getBoundingClientRect();burst(r.left-a.left+r.width*.79,r.top-a.top+r.height*.5,['#F6C945','#fff','#C8643B'],40,{sp:260,sh:'star',r:5,g:200,life:1})},500)}
  if(anim==1){sfx('open');haptic(30);setTimeout(()=>{const r=$('#scene').getBoundingClientRect(),a=app.getBoundingClientRect();burst(r.left-a.left+r.width*.4,r.top-a.top+r.height*.45,['#F6C945','#fff','#D94A8C'],40,{sp:260,sh:'star',r:5,g:200,life:1})},1200)}
