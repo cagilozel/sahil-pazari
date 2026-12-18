@@ -207,6 +207,7 @@ h2{font:800 28px/1.05 'Baloo 2',sans-serif;margin:6px 0}
 .qwrap{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;margin:0 -4px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
 #qc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #qdom{position:absolute;inset:0;display:flex;flex-direction:column}
+#qdom:empty,#qdom.hide{display:none;pointer-events:none}
 .qhint{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;color:#5a554b;padding:6px 0 10px}
 .qpad{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;margin-top:auto}
 .qpad button{aspect-ratio:1.25;border:0;border-radius:22px;background:radial-gradient(circle at 50% 30%,#fffef9,#f1e5cc);box-shadow:inset 0 0 0 3px #fff,0 5px 0 #d6c39c;display:grid;place-items:center;transition:transform .1s,box-shadow .1s,background .1s}
@@ -1056,7 +1057,7 @@ function startQuest(n,done){
  const def=QST(n),k=def.k;show('#qs');
  $('#qT').textContent=def.name;$('#qHint').textContent=def.hint;$('#qScore').textContent=0;
  $('#qTimeL').textContent=def.time?'Süre':'Tur';$('#qTime').textContent=def.time||1;
- $('#qdom').innerHTML='';qc.classList.toggle('hide',k==3);
+ $('#qdom').innerHTML='';$('#qdom').classList.toggle('hide',k!=3);qc.classList.toggle('hide',k==3);
  Q={n:k,lv:n,def,done,score:0,t:0,items:[],fx:[],over:false,spawn:0};
  log('gorev_basla',{gorev:def.id});sfx('whoosh');
  if(k==3){tarifStart();return}
@@ -1719,7 +1720,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)log('ayrild
 
 $('#kasa .kic').innerHTML=KASA;$('#kasa').setAttribute('aria-label','Kasa: fazla malzeme');
 goMarket(0);debug();
-window.__sp={goMarket,openChest,fire,get sand(){return sand},get g(){return g},get orders(){return orders},get moves(){return moves},trySwap,startLevel,findMoves,startQuest,qTap,get Q(){return Q},get S(){return S}};
+window.__sp={goMarket,openChest,questIntro,qEnd,fire,get sand(){return sand},get g(){return g},get orders(){return orders},get moves(){return moves},trySwap,startLevel,findMoves,startQuest,qTap,get Q(){return Q},get S(){return S}};
 }
 </script>
 </body>
