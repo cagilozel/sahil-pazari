@@ -1,0 +1,14 @@
+node_modules/
+www/
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/*.jks
+android/*.keystore
+*.jks
+*.keystore
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+icons/

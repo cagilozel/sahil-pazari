@@ -1,0 +1,22 @@
+{
+  "name": "sahil-pazari-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sahil Pazarı — Google Play ve App Store paketi (Capacitor)",
+  "scripts": {
+    "build": "node copy-web.js",
+    "sync": "node copy-web.js && npx cap sync",
+    "assets": "npx @capacitor/assets generate --android --ios --iconBackgroundColor \"#7ccaee\" --splashBackgroundColor \"#F7F3EA\"",
+    "android": "node copy-web.js && npx cap sync android && npx cap open android",
+    "ios": "node copy-web.js && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

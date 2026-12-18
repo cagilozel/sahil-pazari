@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ab8ea"/><stop offset="1" stop-color="#dff4fb"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3df"/><stop offset="1" stop-color="#1c6f9f"/></linearGradient>
+  <linearGradient id="juice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2b824"/></linearGradient>
+  <radialGradient id="lem" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff7c0"/><stop offset=".5" stop-color="#f7cf3d"/><stop offset="1" stop-color="#d4930f"/></radialGradient>
+  <clipPath id="gl"><path d="M318 430 H706 L662 900 H362 Z"/></clipPath>
+ </defs>
+ <rect width="1024" height="1024" fill="url(#sky)"/>
+ <circle cx="880" cy="420" r="92" fill="#fff" opacity=".45"/>
+ <circle cx="880" cy="420" r="58" fill="#ffd95a"/>
+ <rect y="640" width="1024" height="190" fill="url(#sea)"/>
+ <path d="M0 690 H1024 M0 740 H1024" stroke="#bfe6f5" stroke-width="8" stroke-dasharray="60 40" opacity=".7"/>
+ <rect y="820" width="1024" height="204" fill="#f3dcb0"/>
+ <path d="M0 820 Q256 800 512 822 T1024 818" fill="none" stroke="#fff" stroke-width="14" opacity=".7"/>
+ <!-- tente -->
+ <g>
+  <rect width="1024" height="190" fill="#fff"/>
+  <g fill="#1F6FB2"><rect x="0" width="128" height="190"/><rect x="256" width="128" height="190"/><rect x="512" width="128" height="190"/><rect x="768" width="128" height="190"/></g>
+  <g fill="#1F6FB2"><circle cx="64" cy="190" r="64"/><circle cx="320" cy="190" r="64"/><circle cx="576" cy="190" r="64"/><circle cx="832" cy="190" r="64"/></g>
+  <g fill="#fff"><circle cx="192" cy="190" r="64"/><circle cx="448" cy="190" r="64"/><circle cx="704" cy="190" r="64"/><circle cx="960" cy="190" r="64"/></g>
+ </g>
+</svg>

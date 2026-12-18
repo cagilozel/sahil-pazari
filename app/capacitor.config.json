@@ -1,0 +1,8 @@
+{
+  "appId": "com.cagilozel.sahilpazari",
+  "appName": "Sahil Pazarı",
+  "webDir": "www",
+  "backgroundColor": "#F7F3EA",
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#F7F3EA" }
+}
